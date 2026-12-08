@@ -15,11 +15,10 @@ jobs:
         with: { node-version: 22 }
       - name: Wait for GitHub Pages deploy
         run: |
-          SHA=$(git rev-parse --short HEAD)
+          WANT=$(md5sum index.html | cut -d' ' -f1)
           for i in $(seq 1 40); do
-            if curl -fsS "https://paidtoplay.github.io/humans.txt?b=$RANDOM" | grep -q "PaidToPlay"; then
-              curl -fsS "https://paidtoplay.github.io/?b=$RANDOM" | grep -q "$(grep -o 'site.css?v=[a-f0-9]*' index.html | head -1)" && break
-            fi; sleep 15; done
+            GOT=$(curl -fsS "https://paidtoplay.github.io/?b=$RANDOM" | md5sum | cut -d' ' -f1)
+            [ "$GOT" = "$WANT" ] && echo "live after $i tries" && break; sleep 15; done
       - name: Install audit tools
         run: npm i --no-save @lhci/cli@0.15 puppeteer@24 @axe-core/puppeteer@4 linkinator@6
       - name: Viewport + axe checks

@@ -91,8 +91,8 @@ section{margin-top:8px}
 .btn.sm{min-height:44px;padding:0 18px;font-size:.92rem}
 .btn.g{background:var(--g);color:#04140b;box-shadow:0 4px 0 #0e8f4a}.btn.g:hover{color:#04140b;filter:brightness(1.08)}
 .btn.o{background:transparent;border:2px solid var(--gold);color:var(--gold)}.btn.o:hover{background:rgba(255,200,61,.08)}
-.btn.g:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:sweep 4s ease-in-out infinite}
-@keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
+.btn.g:after{content:"";position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-150%);animation:sweep 4s ease-in-out infinite;will-change:transform}
+@keyframes sweep{0%,60%{transform:translateX(-150%)}100%{transform:translateX(330%)}}
 .soonbadge{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 12px;border-radius:12px;background:#000;border:1px solid #5f6670;color:#fff;font-weight:700;line-height:1.1}
 .soonbadge small{display:block;font-size:.68rem;font-weight:600;color:#c9ced6;text-transform:uppercase;letter-spacing:.04em}
 .gpb img{height:53px;width:auto}
