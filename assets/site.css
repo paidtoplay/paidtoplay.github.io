@@ -20,8 +20,9 @@ main:focus{outline:none}
 .fl.d{border-radius:0;background:var(--lg);clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%);opacity:.28}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes rise{to{transform:translateY(-115vh) rotate(200deg)}}
 /* header */
-.top{position:sticky;top:0;z-index:40;background:rgba(11,15,20,.72);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid transparent;transition:background .25s,border-color .25s,box-shadow .25s}
-.top.scrolled{background:rgba(11,15,20,.92);border-bottom-color:var(--bd);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.top{position:sticky;top:0;z-index:40;border-bottom:1px solid transparent;transition:border-color .25s,box-shadow .25s}
+.top:before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(11,15,20,.72);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);transition:background .25s}
+.top.scrolled{border-bottom-color:var(--bd);box-shadow:0 8px 30px rgba(0,0,0,.35)}.top.scrolled:before{background:rgba(11,15,20,.92)}
 .topin{display:flex;align-items:center;gap:12px;height:var(--hh);transition:height .25s}
 .top.scrolled .topin{height:56px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--t);font-weight:800;font-size:1.2rem;min-height:48px;flex:0 0 auto}.logo img{border-radius:10px;width:40px;height:40px;transition:width .25s,height .25s}.logo b{color:var(--gold)}
