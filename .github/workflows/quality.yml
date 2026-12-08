@@ -1,0 +1,42 @@
+name: quality
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Wait for GitHub Pages deploy
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          for i in $(seq 1 40); do
+            if curl -fsS "https://paidtoplay.github.io/humans.txt?b=$RANDOM" | grep -q "PaidToPlay"; then
+              curl -fsS "https://paidtoplay.github.io/?b=$RANDOM" | grep -q "$(grep -o 'site.css?v=[a-f0-9]*' index.html | head -1)" && break
+            fi; sleep 15; done
+      - name: Install audit tools
+        run: npm i --no-save @lhci/cli@0.15 puppeteer@24 @axe-core/puppeteer@4 linkinator@6
+      - name: Viewport + axe checks
+        run: node .ci/viewports.mjs
+      - name: Lighthouse mobile
+        run: npx lhci collect --config=.ci/lhci-mobile.json && npx lhci upload --target=filesystem --outputDir=reports/lh-mobile
+      - name: Lighthouse desktop
+        run: rm -rf .lighthouseci && npx lhci collect --config=.ci/lhci-desktop.json && npx lhci upload --target=filesystem --outputDir=reports/lh-desktop
+      - name: Live link check (internal + external + images)
+        run: npx linkinator https://paidtoplay.github.io/ --recurse --timeout 20000 --retry --format json > reports/links.json || true
+      - name: Summary
+        run: node .ci/summary.mjs >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with: { name: reports, path: reports }
+      - name: IndexNow ping
+        run: |
+          KEY=$(ls *.txt | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/.txt//')
+          URLS=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's#</\?loc>##g' | head -100 | jq -R . | jq -s .)
+          curl -s -o /dev/null -w "IndexNow HTTP %{http_code}\n" -H 'Content-Type: application/json' https://api.indexnow.org/indexnow \
+            -d "{\"host\":\"paidtoplay.github.io\",\"key\":\"$KEY\",\"keyLocation\":\"https://paidtoplay.github.io/$KEY.txt\",\"urlList\":$URLS}"
